@@ -1,0 +1,104 @@
+### GET all students
+GET http://127.0.0.1:8000/api/students
+Accept: application/json
+
+### POST create student
+POST http://127.0.0.1:8000/api/students
+Accept: application/json
+Content-Type: application/json
+
+{
+    "name": "Ram Sharma",
+    "email": "ram@example.com",
+    "phone": "9800000001",
+    "address": "Biratnagar",
+    "date_of_birth": "2002-05-14"
+}
+
+### GET one student
+GET http://127.0.0.1:8000/api/students/1
+Accept: application/json
+
+### PUT update student
+PUT http://127.0.0.1:8000/api/students/1
+Accept: application/json
+Content-Type: application/json
+
+{
+    "name": "Gautam Soni",
+    "email": "np02cs4a240092@bicnepal.edu.np",
+    "phone": "921839013981",
+    "address": "Biratnagar",
+    "date_of_birth": "2002-05-14"
+}
+
+### POST invalid student (422)
+POST http://127.0.0.1:8000/api/students
+Accept: application/json
+Content-Type: application/json
+
+{
+    "name": "No Email"
+}
+
+### GET missing student (404)
+GET http://127.0.0.1:8000/api/students/999
+Accept: application/json
+
+### DELETE student
+DELETE http://127.0.0.1:8000/api/students/3
+Accept: application/json
+
+### GET all courses
+GET http://127.0.0.1:8000/api/courses
+Accept: application/json
+
+### POST create course
+POST http://127.0.0.1:8000/api/courses
+Accept: application/json
+Content-Type: application/json
+
+{
+    "name": "Cyber Security",
+    "description": "Intro course",
+    "duration": 6,
+    "fee": 25000,
+    "difficulty": "Medium",
+    "is_active": true
+}
+
+### GET one course
+GET http://127.0.0.1:8000/api/courses/1
+Accept: application/json
+
+### PUT update course
+PUT http://127.0.0.1:8000/api/courses/1
+Accept: application/json
+Content-Type: application/json
+
+{
+    "name": "Cyber Security Advanced",
+    "description": "Updated course",
+    "duration": 8,
+    "fee": 30000,
+    "difficulty": "Hard",
+    "is_active": true
+}
+
+### POST invalid course (422)
+POST http://127.0.0.1:8000/api/courses
+Accept: application/json
+Content-Type: application/json
+
+{
+    "description": "No name"
+}
+
+### GET missing course (404)
+GET http://127.0.0.1:8000/api/courses/999
+Accept: application/json
+
+### DELETE course
+
+DELETE http://127.0.0.1:8000/api/courses/1
+Accept: application/json
