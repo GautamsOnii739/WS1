@@ -4,6 +4,7 @@
     <title>Create Student</title>
 </head>
 <body>
+<x-navbar />
 
 <h1>Create Student</h1>
 

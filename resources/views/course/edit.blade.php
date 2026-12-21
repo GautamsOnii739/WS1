@@ -4,6 +4,7 @@
     <title>Edit Course</title>
 </head>
 <body>
+<x-navbar />
 
 <h1>Edit Course</h1>
 
