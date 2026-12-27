@@ -1,18 +1,15 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Courses</title>
-</head>
-<body>
-<x-navbar />
+@extends('layouts.app')
 
+@section('title', 'Courses')
+
+@section('content')
 <h1>Courses</h1>
 
-@if(session('success'))
-    <p>{{ session('success') }}</p>
-@endif
+<a href="{{ route('courses.create') }}">Create Course</a>
+<br><br>
 
-<a href="/courses/create">Create Course</a>
+<label for="course-search">Search Courses</label>
+<input type="search" id="course-search" placeholder="Search by course name...">
 <br><br>
 
 <table border="1" cellpadding="10">
@@ -27,20 +24,20 @@
             <th>Actions</th>
         </tr>
     </thead>
-    <tbody>
+    <tbody id="course-results">
         @forelse($courses as $course)
             <tr>
                 <td>{{ $course->id }}</td>
                 <td>{{ $course->name }}</td>
                 <td>{{ $course->duration }}</td>
-                <td>{{ $course->fee }}</td>
+                <td>{{ number_format((float) $course->fee, 2) }}</td>
                 <td>{{ $course->difficulty }}</td>
                 <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
                 <td>
-                    <a href="/courses/{{ $course->id }}">View</a>
-                    <a href="/courses/{{ $course->id }}/edit">Edit</a>
-
-                    <form action="/courses/{{ $course->id }}" method="POST" style="display:inline">
+                    <a href="{{ route('courses.show', $course) }}">View</a>
+                    <a href="{{ route('courses.edit', $course) }}">Edit</a>
+                    <form action="{{ route('courses.destroy', $course) }}" method="POST" style="display:inline"
+                          onsubmit="return confirm('Delete this record?')">
                         @csrf
                         @method('DELETE')
                         <button type="submit">Delete</button>
@@ -55,5 +52,89 @@
     </tbody>
 </table>
 
-</body>
-</html>
+<script>
+    const searchInput = document.querySelector('#course-search');
+    const courseResults = document.querySelector('#course-results');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+    const courseSearchUrl = @json(route('courses.search'));
+    const courseShowUrl = @json(route('courses.show', ['course' => 'COURSE_ID']));
+    const courseEditUrl = @json(route('courses.edit', ['course' => 'COURSE_ID']));
+    const courseDestroyUrl = @json(route('courses.destroy', ['course' => 'COURSE_ID']));
+    let searchTimeout;
+    let courseController = null;
+
+    function courseUrl(template, id) {
+        return template.replace('COURSE_ID', encodeURIComponent(id));
+    }
+
+    function escapeHtml(value) {
+        const div = document.createElement('div');
+        div.textContent = value ?? '';
+        return div.innerHTML;
+    }
+
+    function showMessage(message) {
+        courseResults.innerHTML = `<tr><td colspan="7">${message}</td></tr>`;
+    }
+
+    function buildTableRow(course) {
+        return `
+            <tr>
+                <td>${course.id}</td>
+                <td>${escapeHtml(course.name)}</td>
+                <td>${course.duration}</td>
+                <td>${Number(course.fee).toFixed(2)}</td>
+                <td>${escapeHtml(course.difficulty)}</td>
+                <td>${course.is_active ? 'Yes' : 'No'}</td>
+                <td>
+                    <a href="${courseUrl(courseShowUrl, course.id)}">View</a>
+                    <a href="${courseUrl(courseEditUrl, course.id)}">Edit</a>
+                    <form action="${courseUrl(courseDestroyUrl, course.id)}" method="POST" style="display:inline"
+                          onsubmit="return confirm('Delete this record?')">
+                        <input type="hidden" name="_token" value="${csrfToken}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>`;
+    }
+
+    async function searchCourses(search) {
+        courseController?.abort();
+        courseController = new AbortController();
+
+        try {
+            const params = new URLSearchParams({ search });
+            const response = await fetch(`${courseSearchUrl}?${params}`, {
+                headers: { Accept: 'application/json' },
+                signal: courseController.signal,
+            });
+
+            if (!response.ok) {
+                throw new Error(`Server error: ${response.status}`);
+            }
+
+            const courses = await response.json();
+
+            if (courses.length === 0) {
+                showMessage('No courses found.');
+                return;
+            }
+
+            courseResults.innerHTML = courses.map(buildTableRow).join('');
+        } catch (error) {
+            if (error.name === 'AbortError') {
+                return;
+            }
+
+            console.error(error);
+            showMessage('Could not load courses. Please try again.');
+        }
+    }
+
+    searchInput.addEventListener('input', function () {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => searchCourses(this.value), 300);
+    });
+</script>
+@endsection

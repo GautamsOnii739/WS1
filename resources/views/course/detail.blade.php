@@ -1,16 +1,9 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Course Details</title>
-</head>
-<body>
-<x-navbar />
+@extends('layouts.app')
 
+@section('title', 'Course Details')
+
+@section('content')
 <h1>Course Details</h1>
-
-@if(session('success'))
-    <p>{{ session('success') }}</p>
-@endif
 
 <p><strong>ID:</strong> {{ $course->id }}</p>
 <p><strong>Name:</strong> {{ $course->name }}</p>
@@ -20,9 +13,7 @@
 <p><strong>Difficulty:</strong> {{ $course->difficulty }}</p>
 <p><strong>Active:</strong> {{ $course->is_active ? 'Yes' : 'No' }}</p>
 
-<a href="/courses/{{ $course->id }}/edit">Edit Course</a>
+<a href="{{ route('courses.edit', $course) }}">Edit Course</a>
 <br>
-<a href="/courses">Back to Courses</a>
-
-</body>
-</html>
+<a href="{{ route('courses.index') }}">Back to Courses</a>
+@endsection

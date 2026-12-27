@@ -10,9 +10,17 @@ class Course extends Model
         'name', 'description', 'duration', 'fee', 'difficulty', 'is_active',
     ];
 
-    protected $casts = [
-        'is_active' => 'boolean',
-    ];
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'duration' => 'integer',
+            'fee' => 'decimal:2',
+            'is_active' => 'boolean',
+        ];
+    }
 
     public function user()
     {
